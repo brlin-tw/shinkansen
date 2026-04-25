@@ -84,11 +84,19 @@ async function load() {
     ...DEFAULTS,
     ...saved,
     geminiConfig: { ...DEFAULTS.geminiConfig, ...(saved.geminiConfig || {}) },
+    openaiConfig: { ...DEFAULTS.openaiConfig, ...(saved.openaiConfig || {}) },
     pricing: { ...DEFAULTS.pricing, ...(saved.pricing || {}) },
     apiKey: localApiKey,
   };
   $('apiKey').value = s.apiKey;
+  $('openaiApiKey').value = s.openaiConfig.apiKey || '';
+  $('openaiBaseUrl').value = s.openaiConfig.baseUrl;
+  $('openaiModel').value = s.openaiConfig.model;
+  $('openaiTemperature').value = s.openaiConfig.temperature;
+  $('openaiMaxTokens').value = s.openaiConfig.maxTokens;
+  $('openaiSystemInstruction').value = s.openaiConfig.systemInstruction;
   const modelSelect = $('model');
+
   const savedModel = s.geminiConfig.model;
   const hasOption = [...modelSelect.options].some((o) => o.value === savedModel);
   if (hasOption) {
@@ -225,7 +233,7 @@ function getSelectedMarkStyle() {
 function updatePresetModelVisibility(slot) {
   const engine = $(`preset-engine-${slot}`).value;
   const row = $(`preset-model-row-${slot}`);
-  if (row) row.hidden = engine === 'google';
+  if (row) row.hidden = engine === 'google' || engine === 'openai';
 }
 
 // v1.4.13: 從 chrome.commands.getAll() 讀取實際綁定鍵位顯示在每張 card 右上角
@@ -261,10 +269,19 @@ async function save() {
       maxOutputTokens: Number($('maxOutputTokens').value),
       systemInstruction: $('systemInstruction').value,
     },
+    openaiConfig: {
+      apiKey: $('openaiApiKey').value.trim(),
+      baseUrl: $('openaiBaseUrl').value.trim(),
+      model: $('openaiModel').value.trim(),
+      temperature: Number($('openaiTemperature').value) || 1.0,
+      maxTokens: Number($('openaiMaxTokens').value) || 4096,
+      systemInstruction: $('openaiSystemInstruction').value,
+    },
     pricing: {
       inputPerMTok: Number($('inputPerMTok').value) || 0,
       outputPerMTok: Number($('outputPerMTok').value) || 0,
     },
+
     domainRules: {
       whitelist: $('whitelist').value.split('\n').map(s => s.trim()).filter(Boolean),
     },
@@ -366,10 +383,10 @@ $('save-gemini').addEventListener('click', save);
 $('save-glossary').addEventListener('click', save);
 // v1.5.6: 禁用詞清單分頁
 $('save-forbidden').addEventListener('click', save);
-// v1.2.11: YouTube 字幕分頁
+$('save-openai').addEventListener('click', save);
 $('save-youtube').addEventListener('click', save);
-// Debug 分頁
 $('save-debug').addEventListener('click', save);
+
 $('yt-reset-prompt').addEventListener('click', () => {
   $('ytSystemPrompt').value = DEFAULT_SUBTITLE_SYSTEM_PROMPT;
   markDirty(); // 值已變更，標記為未儲存
@@ -424,9 +441,11 @@ document.getElementById('tab-glossary').addEventListener('change', markDirty);
 // v1.5.6: 禁用詞清單分頁
 document.getElementById('tab-forbidden').addEventListener('input', markDirty);
 document.getElementById('tab-forbidden').addEventListener('change', markDirty);
-// v1.2.13: YouTube 字幕分頁也需要 dirty 偵測
+document.getElementById('tab-openai').addEventListener('input', markDirty);
+document.getElementById('tab-openai').addEventListener('change', markDirty);
 document.getElementById('tab-youtube').addEventListener('input', markDirty);
 document.getElementById('tab-youtube').addEventListener('change', markDirty);
+
 // tab-log 的 debugLog checkbox 是真實設定，需要單獨監聽
 // （tab-log 不在 tab-level delegation 內，因為其他 log 控制項是純 UI 不需要 dirty）
 // 只有實際需要存的 checkbox 才個別掛 markDirty
@@ -448,6 +467,21 @@ $('toggle-api-key').addEventListener('click', () => {
     btn.setAttribute('aria-label', '顯示 API Key');
   }
 });
+
+$('toggle-openai-api-key').addEventListener('click', () => {
+  const input = $('openaiApiKey');
+  const btn = $('toggle-openai-api-key');
+  if (input.type === 'password') {
+    input.type = 'text';
+    btn.textContent = '隱藏';
+    btn.setAttribute('aria-label', '隱藏 OpenAI API Key');
+  } else {
+    input.type = 'password';
+    btn.textContent = '顯示';
+    btn.setAttribute('aria-label', '顯示 OpenAI API Key');
+  }
+});
+
 
 // Tier 或 Model 變更 → 自動更新 RPM/TPM/RPD 顯示
 $('tier').addEventListener('change', () => {

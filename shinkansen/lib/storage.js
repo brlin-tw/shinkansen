@@ -116,6 +116,13 @@ export const DEFAULT_SETTINGS = {
     maxOutputTokens: 8192,
     systemInstruction: DEFAULT_SYSTEM_PROMPT,
   },
+  openaiConfig: {
+    baseUrl: 'https://api.openai.com/v1',
+    model: 'gpt-4o-mini',
+    temperature: 1.0,
+    maxTokens: 4096,
+    systemInstruction: DEFAULT_SYSTEM_PROMPT,
+  },
   // 計價設定（USD per 1M tokens)。預設值為 gemini-3-flash-preview 的官方報價，
   // 使用者換模型時請自行至設定頁調整。
   pricing: {

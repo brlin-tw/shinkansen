@@ -4,6 +4,7 @@
 import { browser } from './lib/compat.js';
 import { translateBatch, extractGlossary } from './lib/gemini.js';
 import { translateGoogleBatch } from './lib/google-translate.js';
+import { handleTranslateOpenAI } from './lib/openai.js';
 import { getSettings, DEFAULT_SUBTITLE_SYSTEM_PROMPT } from './lib/storage.js';
 import { debugLog, getLogs, clearLogs, getPersistedLogs, clearPersistedLogs } from './lib/logger.js';
 import * as cache from './lib/cache.js';
@@ -273,6 +274,13 @@ const messageHandlers = {
   TRANSLATE_BATCH_GOOGLE: {
     async: true,
     handler: (payload, sender) => handleTranslateGoogle(payload, sender, '_gt'),
+  },
+  TRANSLATE_BATCH_OPENAI: {
+    async: true,
+    handler: async (payload, sender) => {
+      const settings = await getSettings();
+      return handleTranslateOpenAI(payload, sender, settings, null, null, null);
+    },
   },
   // v1.4.0: Google Translate 字幕翻譯（快取 key 用 _gt_yt 後綴）
   TRANSLATE_SUBTITLE_BATCH_GOOGLE: {

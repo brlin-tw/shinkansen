@@ -17,6 +17,7 @@
     <nav class="tab-bar">
       <button class="tab-btn active" data-tab="settings">一般設定</button>
       <button class="tab-btn" data-tab="gemini">Gemini</button>
+      <button class="tab-btn" data-tab="openai">OpenAI</button>
       <button class="tab-btn" data-tab="glossary">術語表</button>
       <button class="tab-btn" data-tab="forbidden">禁用詞清單</button>
       <button class="tab-btn" data-tab="youtube">YouTube 字幕</button>
@@ -58,10 +59,11 @@
           </label>
           <label>
             翻譯引擎
-            <select id="preset-engine-1">
-              <option value="gemini">Gemini（AI 翻譯）</option>
-              <option value="google">Google Translate（免費機器翻譯）</option>
-            </select>
+              <select id="preset-engine-1">
+                <option value="gemini">Gemini（AI 翻譯）</option>
+                <option value="openai">OpenAI（AI 翻譯）</option>
+                <option value="google">Google Translate（免費機器翻譯）</option>
+              </select>
           </label>
           <label class="preset-model-label" id="preset-model-row-1">
             Gemini 模型
@@ -84,10 +86,11 @@
           </label>
           <label>
             翻譯引擎
-            <select id="preset-engine-2">
-              <option value="gemini">Gemini（AI 翻譯）</option>
-              <option value="google">Google Translate（免費機器翻譯）</option>
-            </select>
+              <select id="preset-engine-2">
+                <option value="gemini">Gemini（AI 翻譯）</option>
+                <option value="openai">OpenAI（AI 翻譯）</option>
+                <option value="google">Google Translate（免費機器翻譯）</option>
+              </select>
           </label>
           <label class="preset-model-label" id="preset-model-row-2">
             Gemini 模型
@@ -110,10 +113,11 @@
           </label>
           <label>
             翻譯引擎
-            <select id="preset-engine-3">
-              <option value="gemini">Gemini（AI 翻譯）</option>
-              <option value="google">Google Translate（免費機器翻譯）</option>
-            </select>
+              <select id="preset-engine-3">
+                <option value="gemini">Gemini（AI 翻譯）</option>
+                <option value="openai">OpenAI（AI 翻譯）</option>
+                <option value="google">Google Translate（免費機器翻譯）</option>
+              </select>
           </label>
           <label class="preset-model-label" id="preset-model-row-3">
             Gemini 模型
@@ -360,6 +364,65 @@
     </div>
 
     </div><!-- /tab-gemini -->
+
+    <!-- ═══ OpenAI 分頁 (v0.0.1 新增) ═══ -->
+    <div id="tab-openai" class="tab-panel">
+
+      <section>
+        <h2 class="text-danger">OpenAI API Key</h2>
+        <label>
+          API Key
+          <div class="api-key-row">
+            <input type="password" id="openaiApiKey" placeholder="貼上您的 OpenAI API Key">
+            <button type="button" id="toggle-openai-api-key" class="ghost-btn" aria-label="顯示 API Key">顯示</button>
+          </div>
+          <small class="muted">與 Gemini API Key 存放在不同的 local storage 欄位，不共用。安全性同等。</small>
+        </label>
+      </section>
+
+      <section>
+        <h2 class="text-danger">端點設定 (Endpoint)</h2>
+        <label>
+          Base URL
+          <input type="text" id="openaiBaseUrl" placeholder="https://api.openai.com/v1">
+          <small class="muted">若使用自建伺服器 (Ollama, vLLM, etc.)，請填入正確路徑。預設為官方端點。</small>
+        </label>
+      </section>
+
+      <section>
+        <h2 class="text-danger">模型與參數</h2>
+        <label>
+          模型
+          <input type="text" id="openaiModel" placeholder="gpt-4o-mini">
+            <small class="muted">模型 ID (例如: gpt-4o, gpt-4o-mini, 或自建名稱)。</small>
+        </label>
+        <label>
+          Temperature
+          <input type="number" id="openaiTemperature" step="0.1" min="0" max="2" value="1.0">
+          <small class="muted">控制隨機性。值愈低愈穩定，越高愈有創意。</small>
+        </label>
+        <label>
+          Max Output Tokens
+          <input type="number" id="openaiMaxTokens" step="256" min="256">
+          <small class="muted">單次回覆的最大 Token 數量。</small>
+        </label>
+      </section>
+
+      <section>
+        <h2 class="text-danger">翻譯指令 (System Prompt)</h2>
+        <label>
+          System Instruction
+          <textarea id="openaiSystemInstruction" rows="8"></textarea>
+          <small class="muted">模型在翻譯前的行為指令。預設與 Gemini 相同。</small>
+          </label>
+      </section>
+
+      <div class="actions">
+        <button id="save-openai" class="primary">儲存設定</button>
+        <span id="save-openai-status"></span>
+      </div>
+
+    </div><!-- /tab-openai -->
 
     <!-- ═══ 術語表分頁（v1.0.29 新增） ═══ -->
     <div id="tab-glossary" class="tab-panel">

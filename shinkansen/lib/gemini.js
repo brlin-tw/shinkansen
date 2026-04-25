@@ -16,7 +16,7 @@ const MAX_BACKOFF_MS = 8000;
  * Greedy 打包：對 texts 陣列用字元預算 + 段數上限雙門檻切成連續子批次，
  * 回傳「起始 index 陣列」讓呼叫端可以對齊結果。
  */
-function packChunks(texts) {
+export function packChunks(texts) {
   const batches = [];
   let cur = null;
   const flush = () => { if (cur && cur.end > cur.start) batches.push(cur); cur = null; };
@@ -327,7 +327,7 @@ export async function extractGlossary(compressedText, settings) {
  * @param {Array<{source:string, target:string}>} [fixedGlossary] 可選的使用者固定術語表（優先級高於 glossary）
  * @returns {string} 完整的 effectiveSystem
  */
-function buildEffectiveSystemInstruction(baseSystem, texts, joined, glossary, fixedGlossary, forbiddenTerms) {
+export function buildEffectiveSystemInstruction(baseSystem, texts, joined, glossary, fixedGlossary, forbiddenTerms) {
   const parts = [baseSystem];
 
   // 多段翻譯分隔符與序號規則

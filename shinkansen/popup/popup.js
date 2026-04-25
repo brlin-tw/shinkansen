@@ -95,36 +95,15 @@ async function init() {
   // v0.62 起：autoTranslate 仍走 sync（跨裝置同步），apiKey 改走 local（不同步）
   const { autoTranslate = false, displayMode = 'single' } = await browser.storage.sync.get(['autoTranslate', 'displayMode']);
   const { apiKey = '' } = await browser.storage.local.get(['apiKey']);
+  const { openaiConfig = {} } = await browser.storage.sync.get('openaiConfig');
+  const openaiApiKey = openaiConfig.apiKey || '';
   $('auto').checked = autoTranslate;
-
-  // v1.5.0: 顯示模式 toggle 初始狀態
-  setDisplayModeButtons(displayMode === 'dual' ? 'dual' : 'single');
-
-  // v0.73: 術語表一致化開關（讀 browser.storage.sync 的 glossary.enabled）
-  try {
-    const { glossary: gc } = await browser.storage.sync.get('glossary');
-    $('glossary-toggle').checked = gc?.enabled ?? false;
-  } catch { /* 讀取失敗時維持預設 checked */ }
-
-  // v1.2.12: YouTube 字幕 toggle — 只在 YouTube 影片頁才顯示
-  // v1.4.13: toggle 語意從「當前 active 狀態」改為「ytSubtitle.autoTranslate 設定值」，
-  // 讓使用者一打開 popup 就看到預設 ON（DEFAULT_SETTINGS.ytSubtitle.autoTranslate=true），
-  // 不再因為 content script 尚未啟動 active 就顯示 off 造成「預設沒開」的錯覺。
-  try {
-    const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-    const url = tab?.url || '';
-    if (url.includes('youtube.com/watch')) {
-      $('yt-subtitle-row').hidden = false;
-      const { ytSubtitle = {} } = await browser.storage.sync.get('ytSubtitle');
-      // 沒設定過視為 true（與 DEFAULT_SETTINGS.ytSubtitle.autoTranslate 對齊）
-      $('yt-subtitle-toggle').checked = ytSubtitle.autoTranslate !== false;
-    }
-  } catch { /* 非 YouTube 頁面，保持 hidden */ }
-
-  if (!apiKey) {
+  
+  if (!apiKey && !openaiApiKey) {
     statusEl.textContent = '狀態：⚠ 尚未設定 API Key';
     statusEl.style.color = '#ff3b30';
   }
+
 
   refreshCacheInfo();
   refreshUsageInfo();
