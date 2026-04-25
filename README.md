@@ -60,6 +60,13 @@
 4. 選擇本專案的 `shinkansen/` 資料夾
 5. 擴充功能清單會出現 Shinkansen，可以固定到工具列
 
+**Firefox 本機安裝包（.xpi）**
+
+1. 在專案根目錄執行：`npm run build:firefox`
+2. 打包好的 `.xpi` 擴充套件安裝檔會輸出到 `dist/shinkansen-firefox-local-<giThis Ft-describe-version>.xpi`
+3. Firefox 地址列輸入 `about:debugging` 進到除錯頁面，點選側邊欄中的「這個 Firefox」，然後點擊「暫用擴充套件」區域右側的「載入暫用附加元件」按鈕開啟「請選擇 manifest.json 檔案或 .xpi/.zip 封存檔」檔案選取對話框。
+4. 選擇先前產生之 `.xpi` 擴充套件安裝檔即完成安裝。
+
 ## 首次設定
 
 1. 申請 Gemini API Key — 詳細步驟見 [API Key 申請教學](API-KEY-SETUP.md)
